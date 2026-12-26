@@ -72,8 +72,11 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 <style>
 #play{gap:.5rem}
 #who{display:flex;align-items:center;gap:.6rem;border-radius:1.1rem;padding:.35rem .9rem;color:var(--dark);font-size:1.6rem;line-height:1.2}#who svg{width:1.9rem;height:2.4rem;color:#fff;flex:none}#who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#strip{display:flex;gap:.35rem;background:none;padding:0;width:100%;min-height:0}
-#strip span{flex:1;background:var(--paper);border-radius:.85rem;padding:.25rem;font:700 .85rem/1.3 "Noto Sans KR",sans-serif;border:3px solid transparent;overflow:hidden}#strip i{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#strip svg{width:.9rem;height:1.15rem}#strip .off{opacity:.25}
+#strip{display:flex;gap:.35rem}
+.st{flex:1;background:var(--paper);border-radius:.85rem;padding:.2rem .25rem;border:3px solid transparent;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .2rem;align-items:center}.st i{grid-column:1/-1;font:700 .85rem/1.3 "Noto Sans KR",sans-serif;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st span{display:flex;flex-wrap:wrap;justify-content:center}.st svg{width:min(.9rem,48%);height:1.15rem}.st .off{opacity:.25}
+.st button{width:2.2rem;min-height:2.35rem;padding:0;font-size:1.6rem;line-height:1;border-radius:.7rem;background:#c62828;color:#fff}.st.out{opacity:.6}
+button:not(:disabled):active{filter:brightness(.88)}
 #area{flex:1;min-height:8rem;display:grid;place-items:center;perspective:1400px;container-type:size}
 #card{width:min(100cqw,calc((100cqh - 10px)*5/7));height:min(calc(100cqh - 10px),140cqw);padding:0;background:none;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,1.3,.5,1);border-radius:1.6rem}
 #card.open{transform:rotateY(180deg)}
@@ -81,18 +84,18 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 .f svg{width:100%;height:100%;display:block}.front{transform:rotateY(180deg)}
 #say .hint{font-size:.95rem;font-weight:700;color:light-dark(#a84300,#ffb066);margin-top:.2rem}
 #say{text-align:center;min-height:6rem;padding:.4rem .7rem;display:grid;align-content:center}#say b{font-size:1.3rem;line-height:1.25}#say p{font-size:.85rem;line-height:1.4}
-#bar{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}#bar button{padding:.2rem;font-size:1rem}
+#bar{display:grid;grid-template-columns:repeat(3,1fr);gap:.35rem}#bar button{padding:.2rem;font-size:1rem}
 #left{text-align:center;font-size:.85rem;font-weight:700;color:var(--dark);background:#fffdf6;border-radius:99px;padding:.1rem .9rem;align-self:center;justify-self:center}
 @media (min-aspect-ratio:11/10) and (min-width:560px){#play{max-width:72rem;display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.1fr);gap:.55rem 1rem}#area{grid-area:1/1/-1/2;min-height:0}#say b{font-size:1.6rem}#say p{font-size:1rem}}
 @media (min-aspect-ratio:11/10) and (min-width:560px) and (max-height:430px){#play{gap:.3rem .8rem;padding-block:.4rem}#who{font-size:1.2rem;padding-block:.15rem}#who svg{height:1.7rem}#say{min-height:0}#say b{font-size:1.2rem}#say p{font-size:.85rem}}
 </style>
 <main id="play" hidden>
 <div id="who" class="num"><svg><use href="#bun"/></svg><span id="whon"></span></div>
-<button id="strip" aria-label="남은 토끼 수 고치기"></button>
+<div id="strip"></div>
 <div id="area"><button id="card" aria-label="카드 열기"><span class="f"><svg viewBox="0 0 250 350" preserveAspectRatio="xMidYMid slice"><path fill="#2f7fc1" d="M0 0h250v350H0z"/><circle cx="125" cy="150" r="92" fill="#ffd23f"/><path d="M0 235Q125 150 250 235V350H0Z" fill="#74c04c"/><ellipse cx="125" cy="262" rx="66" ry="20" fill="#27401f"/><path d="M59 262a66 20 0 0 0 132 0V350H59Z" fill="#74c04c"/><svg x="75" y="122" width="100" height="125" color="#fff"><use href="#bun"/></svg><path d="M62 262a66 20 0 0 0 126 0q-63 26-126 0" fill="#5aa838"/><text x="125" y="322" text-anchor="middle" font-family="Jua,sans-serif" font-size="25" fill="#1d2f1a">톡! 눌러서 열기</text></svg></span><span class="f front" id="front"></span></button></div>
 <div id="left"></div>
 <div id="say" class="box" aria-live="polite"></div>
-<div id="bar"><button id="undo">되돌리기</button><button id="fall">토끼 탈락</button><button id="goal">당근 도착</button><button id="menu">메뉴</button></div>
+<div id="bar"><button id="undo">되돌리기</button><button id="goal">당근 도착</button><button id="menu">메뉴</button></div>
 </main>
 
 <style>
@@ -103,9 +106,8 @@ dialog button{background:light-dark(#e6f3da,#2b4068);width:100%;margin-top:.5rem
 </style>
 <main id="win" hidden><svg class="big" viewBox="0 0 80 100"><use href="#bun"/></svg><div class="box"><h1 id="winn"></h1><p id="wins"></p></div><button class="go" id="again">같은 사람끼리 한 판 더</button><button id="home">사람·카드 바꾸기</button><button id="wundo">잘못 눌렀어요</button></main>
 
-<dialog id="dfall" aria-label="남은 토끼"><h2>남은 토끼</h2><p>구멍에 빠진 토끼만 빼세요. 두더지나 울타리에 밀린 토끼는 탈락이 아니에요.</p><div id="flist"></div><button data-x>닫기</button></dialog>
 <dialog id="dgoal" aria-label="도착한 사람"><h2>누구 토끼가 당근에 도착했나요?</h2><div id="glist"></div><button data-x>아직이에요</button></dialog>
-<dialog id="dmenu" aria-label="메뉴"><h2>메뉴</h2><button id="snd"></button><button id="rec2">당근 목소리 녹음</button><button id="rule2">게임 방법 보기</button><button id="stop">처음 화면으로 (이 판은 끝나요)</button><button data-x>닫기</button></dialog>
+<dialog id="dmenu" aria-label="메뉴"><h2>메뉴</h2><button id="snd"></button><button id="vib"></button><button id="rec2">당근 목소리 녹음</button><button id="rule2">게임 방법 보기</button><button id="stop">처음 화면으로 (이 판은 끝나요)</button><button data-x>닫기</button></dialog>
 <style>
 #drec .go{background:var(--go);color:var(--dark)}#recb.on{background:#c62828;color:#fff;box-shadow:0 5px 0 #7f1515}
 #recbar{height:.6rem;border-radius:9px;background:var(--line);overflow:hidden;margin-top:.8rem}#recbar i{display:block;height:100%;width:0;background:#c62828}#recbar.on i{width:100%;transition:width 3s linear}
@@ -120,7 +122,7 @@ dialog button{background:light-dark(#e6f3da,#2b4068);width:100%;margin-top:.5rem
 <dl><dt>준비</dt><dd>첫 화면에서 토끼를 끌어 차례를 정해요. 각자 같은 색 토끼 4마리를 큰 계단 앞에 두고, 휴대폰은 카드 더미 자리에 놓아요. 카드를 누르면 열리고, 한 번 더 누르면 다음 사람 차례예요.</dd>
 <dt>토끼 카드 (1·2·3칸)</dt><dd>내 토끼 하나를 골라 그만큼 올라가요. 새 토끼를 출발시켜도 돼요. 다른 토끼가 있는 칸은 세지 않고 뛰어넘어요.</dd>
 <dt>당근 카드</dt><dd>게임판의 당근을 시계 방향으로 ‘딸깍’ 할 때까지 돌려요.</dd>
-<dt>구멍</dt><dd>열린 구멍도 한 칸으로 세요. 지나가는 건 괜찮지만, 구멍에서 멈추거나 서 있던 칸이 열리면 탈락해요.</dd>
+<dt>구멍</dt><dd>열린 구멍도 한 칸으로 세요. 지나가는 건 괜찮지만, 구멍에서 멈추거나 서 있던 칸이 열리면 탈락해요. 화면 위쪽 이름 옆의 − 를 눌러 빼고, 잘못 눌렀으면 되돌리기를 누르세요.</dd>
 <dt>두더지</dt><dd>밀려난 토끼는 출발점으로 돌아가고, 나중에 다시 나올 수 있어요.</dd>
 <dt>도개교</dt><dd>올라가 있으면 건널 수 없어요. 다리 바로 앞 칸까지만 가고 남은 칸은 버리거나, 다른 토끼를 움직여요. 다리는 칸으로 세지 않아요.</dd>
 <dt>울타리 문</dt><dd>밀린 토끼는 아래 칸으로 미끄러져요. 그 칸에 토끼가 있으면 다음 빈칸으로 가고, 구멍이면 빠져요.</dd>
@@ -141,14 +143,16 @@ const back=k=>k[0]==='b',num=k=>+k.replace('b','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S={phase:'setup',players:[{name:'',col:0,left:4},{name:'',col:1,left:4}],mode:'basic',sets:SETS(),deck:[],used:[],cur:null,turn:0,winner:-1,sound:true};
-let H=[],lock=0,ac;
+let H=[],lock=0,loseLock=0,ac;
+const canBuzz=typeof navigator.vibrate==='function';
+function buzz(p){if(canBuzz&&S.vib!==false)try{navigator.vibrate(p)}catch(e){}}
 const nm=i=>S.players[i].name.trim()||(i+1)+'번 토끼';
 const bun=c=>`<svg viewBox="0 0 80 100" style="color:${c}" aria-hidden="true"><use href="#bun"/></svg>`;
 const cnt=()=>S.sets[S.mode],kinds=()=>MODE[S.mode].k,total=()=>kinds().reduce((a,k)=>a+cnt()[k],0);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const lim=2**32-2**32%(i+1);let r;do r=crypto.getRandomValues(new Uint32Array(1))[0];while(r>=lim);const j=r%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,H}))}catch(e){}}
 function mark(){H.push(clone(S));if(H.length>30)H.shift()}
-function undo(){if(!H.length)return;const s=S.sound;S=H.pop();S.sound=s;render()}
+function undo(){if(!H.length)return;const s=S.sound,v=S.vib;S=H.pop();S.sound=s;S.vib=v;render()}
 function beep(ns){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch(e){}}
 function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}
 function pyong(c,t){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(1500,t+.13);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.23)}
@@ -202,14 +206,14 @@ try{speechSynthesis.getVoices()}catch(e){}
 function wake(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 
 function begin(){S.players.forEach(p=>p.left=4);S.deck=shuffle(kinds().flatMap(k=>Array(cnt()[k]).fill(k)));Object.assign(S,{phase:'play',used:[],cur:null,turn:0,winner:-1});H=[];wake();render();scrollTo(0,0)}
-function draw(){if(S.cur||S.phase!=='play'||Date.now()<lock)return;mark();if(!S.deck.length){S.deck=shuffle(S.used);S.used=[]}S.cur=S.deck.pop();lock=Date.now()+600;cardSound(S.cur);render()}
+function draw(){if(S.cur||S.phase!=='play'||Date.now()<lock)return;mark();if(!S.deck.length){S.deck=shuffle(S.used);S.used=[]}S.cur=S.deck.pop();lock=Date.now()+600;cardSound(S.cur);buzz(S.cur==='c'?[60,40,160]:45);render()}
 function after(i){const n=S.players.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(S.players[j].left>0)return j}return i}
 function next(){if(!S.cur||Date.now()<lock)return;lock=Date.now()+400;mark();S.used.push(S.cur);S.cur=null;S.turn=after(S.turn);render()}
-function lose(i,d){const p=S.players[i],v=p.left+d;if(v<0||v>4)return;mark();p.left=v;
- if(S.players.every(q=>!q.left)){S.phase='win';S.winner=-1;$('dfall').close()}
+function lose(i){const p=S.players[i];if(p.left<1||Date.now()<loseLock)return;loseLock=Date.now()+400;mark();p.left--;
+ if(S.players.every(q=>!q.left)){S.phase='win';S.winner=-1}
  else if(!S.cur&&!S.players[S.turn].left)S.turn=after(S.turn);
- if(d<0)beep([392,294,196]);render()}
-function win(i){mark();S.phase='win';S.winner=i;$('dgoal').close();beep([523,659,784,1047]);render()}
+ beep([392,294,196]);buzz([70,40,70]);render()}
+function win(i){mark();S.phase='win';S.winner=i;$('dgoal').close();beep([523,659,784,1047]);buzz([80,50,80,50,220]);render()}
 
 function face(k){const c=COL[S.players[S.turn].col];
  if(k==='c')return `<svg viewBox="0 0 250 350" preserveAspectRatio="xMidYMid slice"><path fill="#ffe08a" d="M0 0h250v350H0z"/><path d="M0 268Q125 200 250 268V350H0Z" fill="#74c04c"/><svg x="70" y="72" width="110" height="165"><use href="#car"/></svg><path d="M45 218A84 30 0 0 0 205 218" fill="none" stroke="#1d2f1a" stroke-width="9" stroke-linecap="round"/><path d="M34 226L42 198L64 216Z" fill="#1d2f1a"/><text x="125" y="318" text-anchor="middle" font-family="Jua,sans-serif" font-size="38" fill="#1d2f1a">딸깍!</text></svg>`;
@@ -229,17 +233,16 @@ function rows(){const n=S.players.length;$('pls').innerHTML=S.players.map((p,i)=
 function render(){for(const p of ['setup','play','win'])$(p).hidden=S.phase!==p;
  if(S.phase==='setup')rows();
  if(S.phase==='play'){const p=S.players[S.turn];$('who').style.background=COL[p.col];$('whon').textContent=nm(S.turn)+' 차례';
-  $('strip').innerHTML=S.players.map((q,i)=>`<span style="${i===S.turn?'border-color:'+COL[q.col]:''}"><i>${esc(nm(i))}</i>${[0,1,2,3].map(k=>`<svg viewBox="0 0 80 100" class="${k<q.left?'':'off'}" style="color:${k<q.left?COL[q.col]:'#888'}"><use href="#bun"/></svg>`).join('')}</span>`).join('');
+  $('strip').innerHTML=S.players.map((q,i)=>`<div class="st${q.left?'':' out'}" style="${i===S.turn?'border-color:'+COL[q.col]:''}"><i>${esc(nm(i))}</i><span role="img" aria-label="남은 토끼 ${q.left}마리">${[0,1,2,3].map(k=>`<svg viewBox="0 0 80 100" class="${k<q.left?'':'off'}" style="color:${k<q.left?COL[q.col]:'#888'}"><use href="#bun"/></svg>`).join('')}</span><button data-f="${i}" aria-label="${esc(nm(i))} 토끼 한 마리 탈락" ${q.left?'':'disabled'}>−</button></div>`).join('');
   if(S.cur)$('front').innerHTML=face(S.cur);
   $('card').classList.toggle('open',!!S.cur);$('card').setAttribute('aria-label',S.cur?'다음 차례로 넘기기':'카드 열기');
   $('left').textContent=MODE[S.mode].t+' · '+(S.deck.length?`남은 카드 ${S.deck.length}장`:'다음 카드부터 새로 섞어요');
-  $('say').innerHTML=!S.cur?'<b class="j">카드를 눌러 열어 보세요</b>':S.cur==='c'?'<b class="j">당근을 ‘딸깍’ 할 때까지 돌려요</b><p>구멍에 빠지면 탈락, 두더지에 밀리면 출발점으로!</p>':back(S.cur)?`<b class="j">토끼 하나를 ${num(S.cur)}칸 뒤로</b><p>뒤로 가서도 잡을 수 있어요. 언덕에 내 토끼가 없으면 넘어가요.</p>`:`<b class="j">토끼 하나를 ${S.cur}칸 앞으로</b><p>${S.mode==='cop'?'멈춘 칸의 상대 토끼를 잡아 출발점으로 보내요!':'토끼가 있는 칸은 세지 않고, 구멍은 한 칸으로 세요.'}</p>`;
+  $('say').innerHTML=!S.cur?'<b class="j">카드를 눌러 열어 보세요</b>':S.cur==='c'?'<b class="j">당근을 ‘딸깍’ 할 때까지 돌려요</b><p>구멍에 빠진 토끼는 위에서 − 를 눌러 빼세요. 두더지에 밀리면 출발점으로!</p>':back(S.cur)?`<b class="j">토끼 하나를 ${num(S.cur)}칸 뒤로</b><p>뒤로 가서도 잡을 수 있어요. 언덕에 내 토끼가 없으면 넘어가요.</p>`:`<b class="j">토끼 하나를 ${S.cur}칸 앞으로</b><p>${S.mode==='cop'?'멈춘 칸의 상대 토끼를 잡아 출발점으로 보내요!':'토끼가 있는 칸은 세지 않고, 구멍은 한 칸으로 세요.'}</p>`;
   if(S.cur)$('say').insertAdjacentHTML('beforeend',`<p class="hint">카드를 한 번 더 누르면 ${esc(nm(after(S.turn)))} 차례</p>`);
   $('undo').disabled=!H.length}
  if(S.phase==='win'){const w=S.winner;document.querySelector('#win .big').style.color=w<0?'#fff':COL[S.players[w].col];$('winn').textContent=w<0?'모두 구멍에 쏙!':nm(w)+' 승리!';$('wins').textContent=w<0?'이번 판은 이긴 토끼가 없어요.':'가장 먼저 당근에 도착했어요.'}
- $('flist').innerHTML=S.players.map((p,i)=>`<div class="ct"><span>${esc(nm(i))}</span><button data-f="${i}" data-v="-1" aria-label="${esc(nm(i))} 토끼 빼기" ${p.left?'':'disabled'}>−</button><span class="num">${p.left}</span><button data-f="${i}" data-v="1" aria-label="${esc(nm(i))} 토끼 되살리기" ${p.left<4?'':'disabled'}>+</button></div>`).join('');
  $('glist').innerHTML=S.players.map((p,i)=>p.left?`<button class="pick" data-g="${i}" style="background:${COL[p.col]}">${esc(nm(i))}</button>`:'').join('');
- $('snd').textContent=S.sound?'소리 끄기':'소리 켜기';save()}
+ $('snd').textContent=S.sound?'소리 끄기':'소리 켜기';$('vib').hidden=!canBuzz;$('vib').textContent=S.vib===false?'진동 켜기':'진동 끄기';save()}
 
 document.addEventListener('input',e=>{const n=e.target.dataset.n;if(n!==undefined){S.players[n].name=e.target.value;save()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
@@ -252,11 +255,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if('reset' in d){S.sets[S.mode]=SETS()[S.mode];rows();save()}
  else if(d.m){S.mode=d.m;rows();save()}
  else if(d.k){cnt()[d.k]=Math.max(0,Math.min(40,cnt()[d.k]+ +d.v));rows();save()}
- else if(d.f!==undefined)lose(+d.f,+d.v);
+ else if(d.f!==undefined)lose(+d.f);
  else if(d.g!==undefined)win(+d.g)});
 let drag=null,noTap=0;
-function recolor(i){const p=S.players[i];if(!p)return;do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
-function swap(a,b){const P=S.players;if(a===b||!P[a]||!P[b])return;[P[a],P[b]]=[P[b],P[a]];rows();save()}
+function recolor(i){const p=S.players[i];if(!p)return;buzz(20);do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
+function swap(a,b){const P=S.players;if(a===b||!P[a]||!P[b])return;[P[a],P[b]]=[P[b],P[a]];buzz([25,30,25]);rows();save()}
 const slot=e=>{const el=[...document.querySelectorAll('#pls .pl')].findIndex((x,i)=>{if(i===drag.i)return false;const q=x.getBoundingClientRect();return e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom});return el};
 $('pls').addEventListener('pointerdown',e=>{const b=e.target.closest('.sw');if(!b||drag||e.button)return;drag={i:+b.dataset.c,id:e.pointerId,x:e.clientX,y:e.clientY,el:b.closest('.pl'),on:false,to:-1};b.setPointerCapture(e.pointerId)});
 $('pls').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(!drag.on&&Math.hypot(x,y)<8)return;drag.on=true;drag.el.classList.add('drag');drag.el.style.transform=`translate(${x}px,${y}px)`;drag.to=slot(e);document.querySelectorAll('#pls .pl').forEach((q,i)=>q.classList.toggle('over',i===drag.to))});
@@ -266,10 +269,13 @@ $('pls').addEventListener('keydown',e=>{const b=e.target.closest('.sw'),t={Arrow
 const on=(i,f)=>$(i).addEventListener('click',f);
 on('start',begin);on('again',begin);on('card',()=>S.cur?next():draw());on('undo',undo);on('wundo',undo);
 const home=()=>{S.phase='setup';H=[];$('dmenu').close();render();scrollTo(0,0)};on('home',home);on('stop',home);
-on('fall',()=>$('dfall').showModal());on('strip',()=>$('dfall').showModal());on('goal',()=>$('dgoal').showModal());on('menu',()=>$('dmenu').showModal());
+on('goal',()=>$('dgoal').showModal());on('menu',()=>$('dmenu').showModal());
 on('rule1',()=>$('drule').showModal());on('rule2',()=>{$('dmenu').close();$('drule').showModal()});
 on('rec1',openRec);on('rec2',openRec);on('recb',record);on('recplay',()=>take&&playVoice(take));on('recsave',keep);on('recno',()=>{hush();take=null;recUI(false)});
 $('drec').addEventListener('close',()=>{if(mr?.state==='recording')mr.stop();hush();take=null});
+on('vib',()=>{S.vib=S.vib===false;buzz(60);render()});
+// 모든 버튼에 짧은 진동. 카드·탈락·승리는 뒤이어 자기 진동으로 덮어쓴다
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)buzz(20)},true);
 on('snd',()=>{S.sound=!S.sound;render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.phase==='play')wake()});
 function fit(s){if(!s.sets){s.sets=SETS();if(s.counts)s.sets.basic=s.counts;delete s.counts;s.mode='basic'}const b=s.sets.basic;if(b[1]===16&&b[2]===12&&b[3]===8&&b.c===12)s.sets.basic=SETS().basic;return s}
