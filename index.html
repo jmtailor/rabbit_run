@@ -48,6 +48,8 @@ h2 small{font:.85rem "Noto Sans KR",sans-serif}
 .pl{display:grid;grid-template-columns:2.3rem minmax(0,1fr) 2.1rem;align-items:center;border:2px solid var(--line);border-radius:.9rem}.pl button{padding:0;background:transparent}.pl .sw svg{width:1.6rem;height:2rem;display:block;margin:auto}
 input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding:0 .2rem;border:0;border-radius:.4rem;background:transparent;color:inherit}
 .soft{background:light-dark(#e6f3da,#2b4068)}.wide{grid-column:1/-1}
+.pl{position:relative}.pl .sw{position:relative;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sw b{position:absolute;left:.1rem;top:.1rem;width:1.15rem;height:1.15rem;border-radius:50%;background:var(--ink);color:var(--paper);font:700 .8rem/1.15rem "Noto Sans KR",sans-serif}
+.pl.drag{z-index:5;background:var(--paper);box-shadow:0 8px 18px rgb(0 0 0/.35);opacity:.95}.pl.over{border-color:var(--go);background:light-dark(#ffe6c7,#5a4126)}
 .mds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
 .md{padding:.2rem;font-size:1.05rem;background:transparent;border:3px solid var(--line)}.md[aria-pressed=true]{border-color:var(--go);background:light-dark(#ffe6c7,#5a4126)}
 .note{font-size:.85rem;line-height:1.4}#mdesc{margin-top:.35rem}
@@ -61,7 +63,7 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 </style>
 <main id="setup">
 <header><svg><use href="#bun"/></svg><h1>토끼 언덕 카드</h1><button id="rec1">녹음</button><button id="rule1">게임 방법</button></header>
-<section class="box" id="sp"><h2>누가 하나요? <small>어린 사람부터 번호 순서대로</small></h2><div id="pls"></div></section>
+<section class="box" id="sp"><h2>누가 하나요? <small>끌면 순서, 누르면 색이 바뀌어요</small></h2><div id="pls"></div></section>
 <section class="box" id="sm"><h2>게임 방식</h2><div class="mds"><button class="md" id="mbasic" data-m="basic">기본 방식</button><button class="md" id="mcop" data-m="cop">경찰과 도둑</button><button class="md" id="mfast" data-m="fast">빠른 게임</button></div><p class="note" id="mdesc"></p></section>
 <section class="box" id="sc"><h2>카드 구성 <span id="tot"></span><button id="reset" data-reset>기본 비율로</button></h2><div id="cts"></div><p class="note" id="cnote" style="margin-top:.35rem"></p></section>
 <button class="go" id="start">카드 섞고 시작</button>
@@ -115,7 +117,7 @@ dialog button{background:light-dark(#e6f3da,#2b4068);width:100%;margin-top:.5rem
 <div id="recok" hidden><button id="recplay">다시 듣기</button><div class="two"><button id="recno">버리기</button><button class="go" id="recsave">저장</button></div></div>
 <div id="volist"></div><p class="note" style="margin-top:.6rem">녹음은 이 기기에만 저장되고 다른 곳으로 보내지 않아요.</p><button data-x>닫기</button></dialog>
 <dialog id="drule" aria-label="게임 방법"><h2>게임 방법</h2><p>내 토끼 4마리 중 한 마리라도 언덕 꼭대기 당근에 가장 먼저 올리면 이겨요.</p>
-<dl><dt>준비</dt><dd>각자 같은 색 토끼 4마리를 큰 계단 앞에 두고, 휴대폰은 카드 더미 자리에 놓아요. 카드를 누르면 열리고, 한 번 더 누르면 다음 사람 차례예요.</dd>
+<dl><dt>준비</dt><dd>첫 화면에서 토끼를 끌어 차례를 정해요. 각자 같은 색 토끼 4마리를 큰 계단 앞에 두고, 휴대폰은 카드 더미 자리에 놓아요. 카드를 누르면 열리고, 한 번 더 누르면 다음 사람 차례예요.</dd>
 <dt>토끼 카드 (1·2·3칸)</dt><dd>내 토끼 하나를 골라 그만큼 올라가요. 새 토끼를 출발시켜도 돼요. 다른 토끼가 있는 칸은 세지 않고 뛰어넘어요.</dd>
 <dt>당근 카드</dt><dd>게임판의 당근을 시계 방향으로 ‘딸깍’ 할 때까지 돌려요.</dd>
 <dt>구멍</dt><dd>열린 구멍도 한 칸으로 세요. 지나가는 건 괜찮지만, 구멍에서 멈추거나 서 있던 칸이 열리면 탈락해요.</dd>
@@ -217,7 +219,7 @@ function face(k){const c=COL[S.players[S.turn].col];
  const e=pts[n],o=pts[0];
  return `<svg viewBox="0 0 250 350" preserveAspectRatio="xMidYMid slice"><path fill="${bk?'#ffc2b0':'#a6dcf4'}" d="M0 0h250v350H0z"/><path d="M0 285Q110 215 250 175V350H0Z" fill="#74c04c"/>${pts.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y+5}" rx="${r}" ry="${r*.45}" fill="#4d8f30"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.45}" fill="${i?'#fff4d6':'#b9dca0'}"/>`).join('')}${pts.slice(1).map(([x,y],i)=>{const [a,b]=pts[i];return `<path d="M${a} ${b-12}Q${(a+x)/2} ${Math.min(b,y)-(n>3?48:bk?50:62)} ${x} ${y-10}" fill="none" stroke="#1d2f1a" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`}).join('')}${bk?`<svg x="${o[0]-26}" y="${o[1]-64}" width="52" height="65" color="${c}" opacity=".4"><use href="#bun"/></svg>`:''}<svg x="${e[0]-32}" y="${e[1]-78}" width="64" height="80" color="${c}"><use href="#bun"/></svg><text x="22" y="112" font-family="Jua,sans-serif" font-size="120" fill="#1d2f1a">${n}</text><text x="96" y="110" font-family="Jua,sans-serif" font-size="38" fill="#1d2f1a">${bk?'칸 뒤로':'칸'}</text></svg>`}
 
-function rows(){const n=S.players.length;$('pls').innerHTML=S.players.map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" aria-label="${i+1}번 토끼 색 바꾸기">${bun(COL[p.col])}</button><input id="n${i}" data-n="${i}" maxlength="8" autocomplete="off" aria-label="${i+1}번 이름" placeholder="${i+1}번 토끼" value="${esc(p.name)}"><button data-d="${i}" aria-label="${i+1}번 빼기" ${n<3?'disabled':''}>×</button></div>`).join('')+(n<4?`<button class="soft${n%2?'':' wide'}" id="add" data-add>+ 사람 추가</button>`:'');
+function rows(){const n=S.players.length;$('pls').innerHTML=S.players.map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" aria-label="${i+1}번 토끼. 누르면 색, 끌거나 화살표 키를 누르면 순서가 바뀌어요">${bun(COL[p.col])}<b>${i+1}</b></button><input id="n${i}" data-n="${i}" maxlength="8" autocomplete="off" aria-label="${i+1}번 이름" placeholder="${i+1}번 토끼" value="${esc(p.name)}"><button data-d="${i}" aria-label="${i+1}번 빼기" ${n<3?'disabled':''}>×</button></div>`).join('')+(n<4?`<button class="soft${n%2?'':' wide'}" id="add" data-add>+ 사람 추가</button>`:'');
  $('cts').innerHTML=kinds().map(k=>{const t=NAME[k];return `<div class="cc"><p><span class="${k==='c'?'kc':back(k)?'kb':'kf'}">${k==='c'?'당근':back(k)?'뒤로 '+num(k):num(k)+'칸'}</span><b class="num">${cnt()[k]}</b></p><div><button data-k="${k}" data-v="-1" aria-label="${t} 줄이기">−</button><button data-k="${k}" data-v="1" aria-label="${t} 늘리기">+</button></div></div>`}).join('');
  const t=total();$('tot').textContent=t+'장';$('start').disabled=t<8||!kinds().some(k=>k!=='c'&&!back(k)&&cnt()[k]);
  for(const m in MODE)$('m'+m).setAttribute('aria-pressed',m===S.mode);
@@ -245,13 +247,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.vp!==undefined)playVoice(V[d.vp]);
  else if(d.vd!==undefined)dropVoice(+d.vd);
  else if('add' in d){S.players.push({name:'',left:4,col:COL.findIndex((_,i)=>!S.players.some(p=>p.col===i))});rows();save()}
- else if(d.c!==undefined){const p=S.players[d.c];do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
+ else if(d.c!==undefined){if(Date.now()<noTap)return;const p=S.players[d.c];do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
  else if(d.d!==undefined){S.players.splice(d.d,1);rows();save()}
  else if('reset' in d){S.sets[S.mode]=SETS()[S.mode];rows();save()}
  else if(d.m){S.mode=d.m;rows();save()}
  else if(d.k){cnt()[d.k]=Math.max(0,Math.min(40,cnt()[d.k]+ +d.v));rows();save()}
  else if(d.f!==undefined)lose(+d.f,+d.v);
  else if(d.g!==undefined)win(+d.g)});
+let drag=null,noTap=0;
+function swap(a,b){const P=S.players;if(a===b||!P[a]||!P[b])return;[P[a],P[b]]=[P[b],P[a]];rows();save()}
+const slot=e=>{const el=[...document.querySelectorAll('#pls .pl')].findIndex((x,i)=>{if(i===drag.i)return false;const q=x.getBoundingClientRect();return e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom});return el};
+$('pls').addEventListener('pointerdown',e=>{const b=e.target.closest('.sw');if(!b||drag||e.button)return;drag={i:+b.dataset.c,id:e.pointerId,x:e.clientX,y:e.clientY,el:b.closest('.pl'),on:false,to:-1};b.setPointerCapture(e.pointerId)});
+$('pls').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(!drag.on&&Math.hypot(x,y)<8)return;drag.on=true;drag.el.classList.add('drag');drag.el.style.transform=`translate(${x}px,${y}px)`;drag.to=slot(e);document.querySelectorAll('#pls .pl').forEach((q,i)=>q.classList.toggle('over',i===drag.to))});
+function drop(e){if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;if(!g.on)return;noTap=Date.now()+300;const ok=e.type==='pointerup'&&g.to>=0;setTimeout(()=>{if(S.phase!=='setup')return;if(ok)swap(g.i,g.to);else rows()},40)}
+$('pls').addEventListener('pointerup',drop);$('pls').addEventListener('pointercancel',drop);
+$('pls').addEventListener('keydown',e=>{const b=e.target.closest('.sw'),t={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!b||!t)return;e.preventDefault();const i=+b.dataset.c,j=i+t;if(!S.players[j])return;swap(i,j);document.querySelector(`.sw[data-c="${j}"]`).focus()});
 const on=(i,f)=>$(i).addEventListener('click',f);
 on('start',begin);on('again',begin);on('card',()=>S.cur?next():draw());on('undo',undo);on('wundo',undo);
 const home=()=>{S.phase='setup';H=[];$('dmenu').close();render();scrollTo(0,0)};on('home',home);on('stop',home);
