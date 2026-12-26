@@ -1,0 +1,18 @@
+{
+  "name": "토끼 언덕 카드",
+  "short_name": "토끼 카드",
+  "description": "토끼 경주 보드게임의 카드 더미를 대신하는 앱",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#a6dcf4",
+  "theme_color": "#a6dcf4",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
