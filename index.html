@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>토끼 언덕 카드</title>
-<meta name="claude:search" content="언덕을 오르는 토끼 경주 보드게임(퍼니 버니, Funny Bunny, Lotti Karotti)의 카드 더미를 대신하는 휴대폰용 카드 앱. 2~4명이 차례대로 카드를 뒤집어 이동 칸 수나 당근 돌리기를 확인하고, 기본·경찰과 도둑·빠른 게임 중 방식을 고르며, 남은 토끼 수와 카드 수를 관리한다. 휴대폰과 태블릿의 한 화면에 모두 들어가며, 하늘과 초록 언덕 배경에 큰 카드 한 장이 놓인다.">
+<meta name="claude:search" content="언덕을 오르는 토끼 경주 보드게임(퍼니 버니, Funny Bunny, Lotti Karotti)의 카드 더미를 대신하는 휴대폰용 카드 앱. 2~4명이 차례대로 카드를 뒤집어 이동 칸 수나 당근 돌리기를 확인하고, 기본·경찰과 도둑·빠른 게임 중 방식을 고르며, 남은 토끼 수와 카드 수를 관리한다. 당근 카드에서 나올 목소리를 직접 녹음할 수 있다. 휴대폰과 태블릿의 한 화면에 모두 들어가며, 하늘과 초록 언덕 배경에 큰 카드 한 장이 놓인다.">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -42,7 +42,7 @@ main{max-width:34rem;margin:auto;padding:.7rem .75rem;height:100%;overflow-y:aut
 
 <style>
 #setup{justify-content:center}
-#setup header{display:flex;align-items:center;gap:.5rem}#setup header svg{width:2.1rem;height:2.6rem;color:#fff;flex:none}#setup h1{flex:1;font-size:1.55rem}
+#setup header{display:flex;align-items:center;gap:.5rem}#setup header svg{width:2.1rem;height:2.6rem;color:#fff;flex:none}#setup h1{flex:1;font-size:1.4rem;white-space:nowrap}#setup header button{padding:.3rem .65rem;font-size:1rem;flex:none}
 h2 small{font:.85rem "Noto Sans KR",sans-serif}
 #pls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
 .pl{display:grid;grid-template-columns:2.3rem minmax(0,1fr) 2.1rem;align-items:center;border:2px solid var(--line);border-radius:.9rem}.pl button{padding:0;background:transparent}.pl .sw svg{width:1.6rem;height:2rem;display:block;margin:auto}
@@ -60,7 +60,7 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 @media (min-aspect-ratio:11/10) and (min-width:560px) and (max-height:430px){#setup h2{display:none}}
 </style>
 <main id="setup">
-<header><svg><use href="#bun"/></svg><h1>토끼 언덕 카드</h1><button id="rule1">게임 방법</button></header>
+<header><svg><use href="#bun"/></svg><h1>토끼 언덕 카드</h1><button id="rec1">녹음</button><button id="rule1">게임 방법</button></header>
 <section class="box" id="sp"><h2>누가 하나요? <small>어린 사람부터 번호 순서대로</small></h2><div id="pls"></div></section>
 <section class="box" id="sm"><h2>게임 방식</h2><div class="mds"><button class="md" id="mbasic" data-m="basic">기본 방식</button><button class="md" id="mcop" data-m="cop">경찰과 도둑</button><button class="md" id="mfast" data-m="fast">빠른 게임</button></div><p class="note" id="mdesc"></p></section>
 <section class="box" id="sc"><h2>카드 구성 <span id="tot"></span><button id="reset" data-reset>기본 비율로</button></h2><div id="cts"></div><p class="note" id="cnote" style="margin-top:.35rem"></p></section>
@@ -103,7 +103,17 @@ dialog button{background:light-dark(#e6f3da,#2b4068);width:100%;margin-top:.5rem
 
 <dialog id="dfall" aria-label="남은 토끼"><h2>남은 토끼</h2><p>구멍에 빠진 토끼만 빼세요. 두더지나 울타리에 밀린 토끼는 탈락이 아니에요.</p><div id="flist"></div><button data-x>닫기</button></dialog>
 <dialog id="dgoal" aria-label="도착한 사람"><h2>누구 토끼가 당근에 도착했나요?</h2><div id="glist"></div><button data-x>아직이에요</button></dialog>
-<dialog id="dmenu" aria-label="메뉴"><h2>메뉴</h2><button id="snd"></button><button id="rule2">게임 방법 보기</button><button id="stop">처음 화면으로 (이 판은 끝나요)</button><button data-x>닫기</button></dialog>
+<dialog id="dmenu" aria-label="메뉴"><h2>메뉴</h2><button id="snd"></button><button id="rec2">당근 목소리 녹음</button><button id="rule2">게임 방법 보기</button><button id="stop">처음 화면으로 (이 판은 끝나요)</button><button data-x>닫기</button></dialog>
+<style>
+#drec .go{background:var(--go);color:var(--dark)}#recb.on{background:#c62828;color:#fff;box-shadow:0 5px 0 #7f1515}
+#recbar{height:.6rem;border-radius:9px;background:var(--line);overflow:hidden;margin-top:.8rem}#recbar i{display:block;height:100%;width:0;background:#c62828}#recbar.on i{width:100%;transition:width 3s linear}
+#recmsg{min-height:1.5rem;margin-top:.4rem;font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.vo{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.4rem;align-items:center;margin-top:.4rem}dialog .vo button{margin:0;width:auto}
+</style>
+<dialog id="drec" aria-label="당근 목소리 녹음"><h2>당근 목소리 녹음</h2><p>버튼을 누르고 “당근!” 하고 말해 보세요. 3초가 지나면 저절로 멈춰요. 여러 개를 저장하면 돌아가며 나와요.</p>
+<button class="go" id="recb">녹음 시작</button><div id="recbar"><i></i></div><p id="recmsg" aria-live="polite"></p>
+<div id="recok" hidden><button id="recplay">다시 듣기</button><div class="two"><button id="recno">버리기</button><button class="go" id="recsave">저장</button></div></div>
+<div id="volist"></div><p class="note" style="margin-top:.6rem">녹음은 이 기기에만 저장되고 다른 곳으로 보내지 않아요.</p><button data-x>닫기</button></dialog>
 <dialog id="drule" aria-label="게임 방법"><h2>게임 방법</h2><p>내 토끼 4마리 중 한 마리라도 언덕 꼭대기 당근에 가장 먼저 올리면 이겨요.</p>
 <dl><dt>준비</dt><dd>각자 같은 색 토끼 4마리를 큰 계단 앞에 두고, 휴대폰은 카드 더미 자리에 놓아요. 카드를 누르면 열리고, 한 번 더 누르면 다음 사람 차례예요.</dd>
 <dt>토끼 카드 (1·2·3칸)</dt><dd>내 토끼 하나를 골라 그만큼 올라가요. 새 토끼를 출발시켜도 돼요. 다른 토끼가 있는 칸은 세지 않고 뛰어넘어요.</dd>
@@ -158,7 +168,34 @@ function speak(){const s=window.speechSynthesis,alt=()=>beep([330,247,392]);if(!
  let ok=0;fun=(fun+1)%FUNNY.length;
  said=FUNNY[fun].map(([t,p,r])=>{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(ko)u.voice=ko;u.pitch=p;u.rate=r;u.onstart=()=>ok=1;return u});
  const mine=said;said.forEach(u=>s.speak(u));setTimeout(()=>{if(!ok&&said===mine&&S.cur==='c'){s.cancel();alt()}},1500)}
-function cardSound(k){try{speechSynthesis.cancel()}catch(e){}if(!S.sound)return;try{if(k==='c')speak();else{const c=audio();play(k,c,c.currentTime+.03)}}catch(e){}}
+// 녹음한 당근 목소리: 이 기기의 IndexedDB에만 둔다
+let V=[],vi=-1,src,take=null,mr=null,recT=0,asking=false;
+const MAXV=8;
+function idb(mode,fn){return new Promise((ok,no)=>{const q=indexedDB.open('bunny-voice',1);q.onupgradeneeded=()=>q.result.createObjectStore('v',{keyPath:'id',autoIncrement:true});q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('v',mode),x=fn(t.objectStore('v'));t.oncomplete=()=>{d.close();ok(x.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}})}
+async function decode(raw){const b=await new OfflineAudioContext(1,1,44100).decodeAudioData(raw.slice(0)),a=b.getChannelData(0),R=b.sampleRate,w=Math.round(R*.02);let pk=0;
+ for(const x of a)pk=Math.max(pk,Math.abs(x));if(pk<.015)return null;
+ const lim=pk*.12;let i=0,j=a.length-1;while(i<j&&Math.abs(a[i])<lim)i++;while(j>i&&Math.abs(a[j])<lim)j--;
+ return {b,from:Math.max(0,i-w*2)/R,len:(Math.min(a.length,j+w*6)-Math.max(0,i-w*2))/R,gain:Math.min(8,.9/pk)}}
+function hush(){try{src?.stop()}catch(e){}src=null}
+function playVoice(v){hush();const c=audio(),g=c.createGain();g.gain.value=v.gain;src=c.createBufferSource();src.buffer=v.b;src.connect(g).connect(c.destination);src.start(0,v.from,v.len)}
+async function loadVoices(){try{const all=await idb('readonly',o=>o.getAll()),L=[];for(const x of all)try{const d=await decode(x.raw);if(d)L.push({...d,id:x.id})}catch(e){}V=L}catch(e){}voiceList()}
+function voiceList(){$('volist').innerHTML=V.length?V.map((v,i)=>`<div class="vo"><span>목소리 ${i+1}</span><button data-vp="${i}" aria-label="목소리 ${i+1} 듣기">듣기</button><button data-vd="${i}" aria-label="목소리 ${i+1} 지우기">지우기</button></div>`).join(''):'<p class="note" style="margin-top:.4rem">저장한 목소리가 없으면 웃긴 음성이 나와요.</p>'}
+function recUI(on,msg=''){$('recb').textContent=on?'말하세요! 눌러서 끝내기':take?'다시 녹음':'녹음 시작';$('recb').classList.toggle('on',on);$('recbar').classList.toggle('on',on);$('recok').hidden=on||!take;$('recmsg').textContent=msg}
+async function record(){if(mr){if(mr.state==='recording')mr.stop();return}if(asking)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return recUI(false,'이 화면에서는 마이크를 쓸 수 없어요.');
+ if(V.length>=MAXV)return recUI(false,`목소리는 ${MAXV}개까지예요. 하나를 지워 주세요.`);
+ hush();take=null;asking=true;recUI(false,'마이크를 준비하고 있어요');let st;
+ try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){asking=false;return recUI(false,e.name==='NotFoundError'?'마이크를 찾지 못했어요.':'마이크를 쓸 수 없어요. 브라우저 설정에서 마이크를 허용해 주세요.')}
+ asking=false;const off=()=>st.getTracks().forEach(t=>t.stop());if(!$('drec').open){off();return}
+ try{const m=mr=new MediaRecorder(st),ch=[];m.ondataavailable=e=>ch.push(e.data);
+  m.onstop=async()=>{clearTimeout(recT);off();mr=null;if(!$('drec').open)return recUI(false);
+   let d=null,raw;try{raw=await new Blob(ch,{type:m.mimeType}).arrayBuffer();d=await decode(raw)}catch(e){}
+   if(!d)return recUI(false,'소리가 잘 안 들렸어요. 조금 더 크게 말해 보세요.');take={...d,raw};recUI(false,'들어보고 마음에 들면 저장하세요.');playVoice(take)};
+  m.start();recT=setTimeout(()=>{if(m.state==='recording')m.stop()},3000);recUI(true)}catch(e){off();mr=null;recUI(false,'이 화면에서는 녹음할 수 없어요.')}}
+async function keep(){const t=take;if(!t)return;take=null;try{const id=await idb('readwrite',o=>o.add({raw:t.raw}));V.push({...t,raw:null,id});try{navigator.storage?.persist?.()}catch(e){}voiceList();recUI(false,'저장했어요. 당근 카드에서 이 목소리가 나와요.')}catch(e){take=t;recUI(false,'이 기기에 저장하지 못했어요.')}}
+async function dropVoice(i){const v=V[i];try{await idb('readwrite',o=>o.delete(v.id));V=V.filter(x=>x!==v);voiceList()}catch(e){recUI(false,'지우지 못했어요.')}}
+function openRec(){take=null;$('dmenu').close();recUI(false);voiceList();$('drec').showModal()}
+function cardSound(k){hush();try{speechSynthesis.cancel()}catch(e){}if(!S.sound)return;try{if(k==='c'){if(V.length)playVoice(V[vi=(vi+1)%V.length]);else speak()}else{const c=audio();play(k,c,c.currentTime+.03)}}catch(e){}}
 try{speechSynthesis.getVoices()}catch(e){}
 function wake(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 
@@ -205,6 +242,8 @@ function render(){for(const p of ['setup','play','win'])$(p).hidden=S.phase!==p;
 document.addEventListener('input',e=>{const n=e.target.dataset.n;if(n!==undefined){S.players[n].name=e.target.value;save()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if('x' in d)b.closest('dialog').close();
+ else if(d.vp!==undefined)playVoice(V[d.vp]);
+ else if(d.vd!==undefined)dropVoice(+d.vd);
  else if('add' in d){S.players.push({name:'',left:4,col:COL.findIndex((_,i)=>!S.players.some(p=>p.col===i))});rows();save()}
  else if(d.c!==undefined){const p=S.players[d.c];do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
  else if(d.d!==undefined){S.players.splice(d.d,1);rows();save()}
@@ -218,6 +257,8 @@ on('start',begin);on('again',begin);on('card',()=>S.cur?next():draw());on('undo'
 const home=()=>{S.phase='setup';H=[];$('dmenu').close();render();scrollTo(0,0)};on('home',home);on('stop',home);
 on('fall',()=>$('dfall').showModal());on('strip',()=>$('dfall').showModal());on('goal',()=>$('dgoal').showModal());on('menu',()=>$('dmenu').showModal());
 on('rule1',()=>$('drule').showModal());on('rule2',()=>{$('dmenu').close();$('drule').showModal()});
+on('rec1',openRec);on('rec2',openRec);on('recb',record);on('recplay',()=>take&&playVoice(take));on('recsave',keep);on('recno',()=>{hush();take=null;recUI(false)});
+$('drec').addEventListener('close',()=>{if(mr?.state==='recording')mr.stop();hush();take=null});
 on('snd',()=>{S.sound=!S.sound;render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.phase==='play')wake()});
 function fit(s){if(!s.sets){s.sets=SETS();if(s.counts)s.sets.basic=s.counts;delete s.counts;s.mode='basic'}const b=s.sets.basic;if(b[1]===16&&b[2]===12&&b[3]===8&&b.c===12)s.sets.basic=SETS().basic;return s}
@@ -226,6 +267,7 @@ function start(d){load(d);render()}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,H}));
 render();
+loadVoices();
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
