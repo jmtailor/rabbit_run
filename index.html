@@ -150,11 +150,15 @@ function oink(c,t){const d=.24,out=c.createGain(),am=c.createGain(),lfo=c.create
  for(const [f,q,v] of [[520,4,1.1],[1250,5,.8],[2300,6,.35]]){const x=c.createBiquadFilter(),y=c.createGain();x.type='bandpass';x.frequency.value=f;x.Q.value=q;y.gain.value=v;o.connect(x);ng.connect(x);x.connect(y).connect(am)}
  am.connect(out).connect(c.destination);for(const z of [o,n,lfo]){z.start(t);z.stop(t+d)}}
 function play(k,c,t){if(back(k)){oink(c,t);oink(c,t+.28);t+=.62}for(let i=0;i<num(k);i++)pyong(c,t+i*.27)}
-let said;
+// 당근 억양: [읽을 말, 높이(0~2), 빠르기]. 세 가지를 번갈아 쓴다
+const FUNNY=[[['다앙',.1,.6],['근!',2,.9]],[['다앙?',2,.7],['그은.',.1,.5]],[['당근당근!',2,1.7],['다앙근.',.1,.5]]];
+let said=[],fun=Math.floor(Math.random()*FUNNY.length);
 function speak(){const s=window.speechSynthesis,alt=()=>beep([330,247,392]);if(!s)return alt();
- const v=s.getVoices(),ko=v.find(x=>/^ko/i.test(x.lang));if(v.length&&!ko)return alt();
- let ok=0;said=new SpeechSynthesisUtterance('당근!');said.lang='ko-KR';if(ko)said.voice=ko;said.rate=.95;said.pitch=1.3;said.onstart=()=>ok=1;s.cancel();s.speak(said);setTimeout(()=>{if(!ok&&S.cur==='c'){s.cancel();alt()}},1500)}
-function cardSound(k){if(!S.sound)return;try{if(k==='c')speak();else{const c=audio();play(k,c,c.currentTime+.03)}}catch(e){}}
+ const v=s.getVoices(),kos=v.filter(x=>/^ko/i.test(x.lang)),ko=kos.find(x=>x.localService)||kos[0];if(v.length&&!ko)return alt();
+ let ok=0;fun=(fun+1)%FUNNY.length;
+ said=FUNNY[fun].map(([t,p,r])=>{const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';if(ko)u.voice=ko;u.pitch=p;u.rate=r;u.onstart=()=>ok=1;return u});
+ const mine=said;said.forEach(u=>s.speak(u));setTimeout(()=>{if(!ok&&said===mine&&S.cur==='c'){s.cancel();alt()}},1500)}
+function cardSound(k){try{speechSynthesis.cancel()}catch(e){}if(!S.sound)return;try{if(k==='c')speak();else{const c=audio();play(k,c,c.currentTime+.03)}}catch(e){}}
 try{speechSynthesis.getVoices()}catch(e){}
 function wake(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 
