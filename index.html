@@ -52,7 +52,7 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 .md{padding:.2rem;font-size:1.05rem;background:transparent;border:3px solid var(--line)}.md[aria-pressed=true]{border-color:var(--go);background:light-dark(#ffe6c7,#5a4126)}
 .note{font-size:.85rem;line-height:1.4}#mdesc{margin-top:.35rem}
 #cts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem .5rem}
-.cc p{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;white-space:nowrap}.cc .num{font-size:1.15rem}.cc div{display:grid;grid-template-columns:1fr 1fr;gap:.25rem}.cc button{padding:0;min-height:2.5rem;font-size:1.3rem;border-radius:.7rem;background:light-dark(#e6f3da,#2b4068)}
+.cc p{display:flex;justify-content:space-between;align-items:baseline;font-size:.82rem;white-space:nowrap}.cc span{padding:.05rem .35rem;border-radius:.45rem;font-weight:700;color:#fff}.kf{background:#1767a8}.kb{background:#b3305f}.kc{background:#b34a00}.cc .num{font-size:1.45rem;line-height:1.2;color:light-dark(#1d2f1a,#ffe27a)}#sc h2{display:flex;align-items:center;gap:.4rem}#reset{margin-left:auto;min-height:2rem;padding:0 .7rem;font-size:.9rem;background:light-dark(#e6f3da,#2b4068)}.cc div{display:grid;grid-template-columns:1fr 1fr;gap:.25rem}.cc button{padding:0;min-height:2.5rem;font-size:1.3rem;border-radius:.7rem;background:light-dark(#e6f3da,#2b4068)}
 .ct{display:grid;grid-template-columns:minmax(0,1fr) 3rem 2.5rem 3rem;gap:.4rem;align-items:center;margin-top:.5rem}.ct .num{text-align:center;font-size:1.4rem}.ct button{padding:0;font-size:1.5rem}
 @media (max-height:600px){#setup h2 small,#cnote{display:none}}
 @media (max-height:560px){#setup h2{display:none}}
@@ -63,7 +63,7 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 <header><svg><use href="#bun"/></svg><h1>토끼 언덕 카드</h1><button id="rule1">게임 방법</button></header>
 <section class="box" id="sp"><h2>누가 하나요? <small>어린 사람부터 번호 순서대로</small></h2><div id="pls"></div></section>
 <section class="box" id="sm"><h2>게임 방식</h2><div class="mds"><button class="md" id="mbasic" data-m="basic">기본 방식</button><button class="md" id="mcop" data-m="cop">경찰과 도둑</button><button class="md" id="mfast" data-m="fast">빠른 게임</button></div><p class="note" id="mdesc"></p></section>
-<section class="box" id="sc"><h2>카드 구성 <span id="tot"></span></h2><div id="cts"></div><p class="note" id="cnote" style="margin-top:.35rem"></p></section>
+<section class="box" id="sc"><h2>카드 구성 <span id="tot"></span><button id="reset" data-reset>기본 비율로</button></h2><div id="cts"></div><p class="note" id="cnote" style="margin-top:.35rem"></p></section>
 <button class="go" id="start">카드 섞고 시작</button>
 </main>
 
@@ -77,11 +77,12 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 #card.open{transform:rotateY(180deg)}
 .f{position:absolute;inset:0;border-radius:1.6rem;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:.5rem solid #fffdf6;box-shadow:0 8px 0 rgb(20 50 20/.28);background:#fffdf6}
 .f svg{width:100%;height:100%;display:block}.front{transform:rotateY(180deg)}
-#say{text-align:center;min-height:4.6rem;padding:.4rem .7rem;display:grid;align-content:center}#say b{font-size:1.3rem;line-height:1.25}#say p{font-size:.85rem;line-height:1.4}
+#say .hint{font-size:.95rem;font-weight:700;color:light-dark(#a84300,#ffb066);margin-top:.2rem}
+#say{text-align:center;min-height:6rem;padding:.4rem .7rem;display:grid;align-content:center}#say b{font-size:1.3rem;line-height:1.25}#say p{font-size:.85rem;line-height:1.4}
 #bar{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem}#bar button{padding:.2rem;font-size:1rem}
 #left{text-align:center;font-size:.85rem;font-weight:700;color:var(--dark);background:#fffdf6;border-radius:99px;padding:.1rem .9rem;align-self:center;justify-self:center}
-@media (min-aspect-ratio:11/10) and (min-width:560px){#play{max-width:72rem;display:grid;grid-template:auto auto auto minmax(0,1fr) auto auto/minmax(0,1fr) minmax(0,1.1fr);gap:.55rem 1rem}#area{grid-area:1/1/-1/2;min-height:0}#say b{font-size:1.6rem}#say p{font-size:1rem}}
-@media (min-aspect-ratio:11/10) and (min-width:560px) and (max-height:430px){#play{gap:.3rem .8rem;padding-block:.4rem}#who{font-size:1.2rem;padding-block:.15rem}#who svg{height:1.7rem}#say{min-height:0}#say b{font-size:1.2rem}#say p{font-size:.85rem}#next{min-height:3rem}}
+@media (min-aspect-ratio:11/10) and (min-width:560px){#play{max-width:72rem;display:grid;grid-template:auto auto auto minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.1fr);gap:.55rem 1rem}#area{grid-area:1/1/-1/2;min-height:0}#say b{font-size:1.6rem}#say p{font-size:1rem}}
+@media (min-aspect-ratio:11/10) and (min-width:560px) and (max-height:430px){#play{gap:.3rem .8rem;padding-block:.4rem}#who{font-size:1.2rem;padding-block:.15rem}#who svg{height:1.7rem}#say{min-height:0}#say b{font-size:1.2rem}#say p{font-size:.85rem}}
 </style>
 <main id="play" hidden>
 <div id="who" class="num"><svg><use href="#bun"/></svg><span id="whon"></span></div>
@@ -89,7 +90,6 @@ input{width:100%;font:inherit;font-size:max(16px,1rem);min-height:2.6rem;padding
 <div id="area"><button id="card" aria-label="카드 열기"><span class="f"><svg viewBox="0 0 250 350" preserveAspectRatio="xMidYMid slice"><path fill="#2f7fc1" d="M0 0h250v350H0z"/><circle cx="125" cy="150" r="92" fill="#ffd23f"/><path d="M0 235Q125 150 250 235V350H0Z" fill="#74c04c"/><ellipse cx="125" cy="262" rx="66" ry="20" fill="#27401f"/><path d="M59 262a66 20 0 0 0 132 0V350H59Z" fill="#74c04c"/><svg x="75" y="122" width="100" height="125" color="#fff"><use href="#bun"/></svg><path d="M62 262a66 20 0 0 0 126 0q-63 26-126 0" fill="#5aa838"/><text x="125" y="322" text-anchor="middle" font-family="Jua,sans-serif" font-size="25" fill="#1d2f1a">톡! 눌러서 열기</text></svg></span><span class="f front" id="front"></span></button></div>
 <div id="left"></div>
 <div id="say" class="box" aria-live="polite"></div>
-<button class="go" id="next"></button>
 <div id="bar"><button id="undo">되돌리기</button><button id="fall">토끼 탈락</button><button id="goal">당근 도착</button><button id="menu">메뉴</button></div>
 </main>
 
@@ -105,7 +105,7 @@ dialog button{background:light-dark(#e6f3da,#2b4068);width:100%;margin-top:.5rem
 <dialog id="dgoal" aria-label="도착한 사람"><h2>누구 토끼가 당근에 도착했나요?</h2><div id="glist"></div><button data-x>아직이에요</button></dialog>
 <dialog id="dmenu" aria-label="메뉴"><h2>메뉴</h2><button id="snd"></button><button id="rule2">게임 방법 보기</button><button id="stop">처음 화면으로 (이 판은 끝나요)</button><button data-x>닫기</button></dialog>
 <dialog id="drule" aria-label="게임 방법"><h2>게임 방법</h2><p>내 토끼 4마리 중 한 마리라도 언덕 꼭대기 당근에 가장 먼저 올리면 이겨요.</p>
-<dl><dt>준비</dt><dd>각자 같은 색 토끼 4마리를 큰 계단 앞에 두고, 휴대폰은 카드 더미 자리에 놓아요.</dd>
+<dl><dt>준비</dt><dd>각자 같은 색 토끼 4마리를 큰 계단 앞에 두고, 휴대폰은 카드 더미 자리에 놓아요. 카드를 누르면 열리고, 한 번 더 누르면 다음 사람 차례예요.</dd>
 <dt>토끼 카드 (1·2·3칸)</dt><dd>내 토끼 하나를 골라 그만큼 올라가요. 새 토끼를 출발시켜도 돼요. 다른 토끼가 있는 칸은 세지 않고 뛰어넘어요.</dd>
 <dt>당근 카드</dt><dd>게임판의 당근을 시계 방향으로 ‘딸깍’ 할 때까지 돌려요.</dd>
 <dt>구멍</dt><dd>열린 구멍도 한 칸으로 세요. 지나가는 건 괜찮지만, 구멍에서 멈추거나 서 있던 칸이 열리면 탈락해요.</dd>
@@ -124,7 +124,7 @@ const $=i=>document.getElementById(i),KEY='bunny-hill-v1';
 const COL=['#ff8fc4','#ffd23f','#b79bff','#6cc9ff','#ff8a78','#8fdc6a'];
 const NAME={1:'토끼 1칸',2:'토끼 2칸',3:'토끼 3칸',4:'토끼 4칸',5:'토끼 5칸',b1:'1칸 뒤로',b2:'2칸 뒤로',b3:'3칸 뒤로',c:'당근 돌리기'};
 const MODE={basic:{t:'기본 방식',d:'원래 규칙 그대로, 1·2·3칸과 당근이 나와요.',k:['1','2','3','c']},cop:{t:'경찰과 도둑',d:'멈춘 칸의 상대 토끼를 잡아요. 뒤로 카드도 나와요.',k:['1','2','3','b1','b2','b3','c']},fast:{t:'빠른 게임',d:'3·4·5칸과 당근으로 금방 끝나요.',k:['3','4','5','c']}};
-const SETS=()=>({basic:{1:16,2:12,3:8,c:12},cop:{1:12,2:9,3:6,b1:5,b2:4,b3:3,c:9},fast:{3:16,4:12,5:8,c:12}});
+const SETS=()=>({basic:{1:18,2:12,3:6,c:12},cop:{1:12,2:9,3:6,b1:5,b2:4,b3:3,c:9},fast:{3:16,4:12,5:8,c:12}});
 const back=k=>k[0]==='b',num=k=>+k.replace('b','');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -138,12 +138,30 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({S,H}))}catch(e){}}
 function mark(){H.push(clone(S));if(H.length>30)H.shift()}
 function undo(){if(!H.length)return;const s=S.sound;S=H.pop();S.sound=s;render()}
 function beep(ns){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.14;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch(e){}}
+function audio(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}
+function pyong(c,t){const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(1500,t+.13);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.23)}
+// 돼지 소리: 낮은 톱니파와 콧바람 잡음을 빠르게 떨어 '꿀' 한 번을 만든다
+function oink(c,t){const d=.24,out=c.createGain(),am=c.createGain(),lfo=c.createOscillator(),dep=c.createGain();
+ out.gain.setValueAtTime(.001,t);out.gain.exponentialRampToValueAtTime(.9,t+.04);out.gain.setValueAtTime(.9,t+d-.08);out.gain.exponentialRampToValueAtTime(.001,t+d);
+ am.gain.value=.55;lfo.frequency.value=34;dep.gain.value=.45;lfo.connect(dep).connect(am.gain);
+ const o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(130,t);o.frequency.linearRampToValueAtTime(235,t+d*.45);o.frequency.linearRampToValueAtTime(120,t+d);
+ const b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+ const n=c.createBufferSource();n.buffer=b;const ng=c.createGain();ng.gain.value=.35;n.connect(ng);
+ for(const [f,q,v] of [[520,4,1.1],[1250,5,.8],[2300,6,.35]]){const x=c.createBiquadFilter(),y=c.createGain();x.type='bandpass';x.frequency.value=f;x.Q.value=q;y.gain.value=v;o.connect(x);ng.connect(x);x.connect(y).connect(am)}
+ am.connect(out).connect(c.destination);for(const z of [o,n,lfo]){z.start(t);z.stop(t+d)}}
+function play(k,c,t){if(back(k)){oink(c,t);oink(c,t+.28);t+=.62}for(let i=0;i<num(k);i++)pyong(c,t+i*.27)}
+let said;
+function speak(){const s=window.speechSynthesis,alt=()=>beep([330,247,392]);if(!s)return alt();
+ const v=s.getVoices(),ko=v.find(x=>/^ko/i.test(x.lang));if(v.length&&!ko)return alt();
+ let ok=0;said=new SpeechSynthesisUtterance('당근!');said.lang='ko-KR';if(ko)said.voice=ko;said.rate=.95;said.pitch=1.3;said.onstart=()=>ok=1;s.cancel();s.speak(said);setTimeout(()=>{if(!ok&&S.cur==='c'){s.cancel();alt()}},1500)}
+function cardSound(k){if(!S.sound)return;try{if(k==='c')speak();else{const c=audio();play(k,c,c.currentTime+.03)}}catch(e){}}
+try{speechSynthesis.getVoices()}catch(e){}
 function wake(){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}}
 
 function begin(){S.players.forEach(p=>p.left=4);S.deck=shuffle(kinds().flatMap(k=>Array(cnt()[k]).fill(k)));Object.assign(S,{phase:'play',used:[],cur:null,turn:0,winner:-1});H=[];wake();render();scrollTo(0,0)}
-function draw(){if(S.cur||S.phase!=='play')return;mark();if(!S.deck.length){S.deck=shuffle(S.used);S.used=[]}S.cur=S.deck.pop();lock=Date.now()+600;beep(S.cur==='c'?[330,247,392]:Array.from({length:num(S.cur)},(_,i)=>back(S.cur)?523-i*90:523+i*110));render()}
+function draw(){if(S.cur||S.phase!=='play'||Date.now()<lock)return;mark();if(!S.deck.length){S.deck=shuffle(S.used);S.used=[]}S.cur=S.deck.pop();lock=Date.now()+600;cardSound(S.cur);render()}
 function after(i){const n=S.players.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(S.players[j].left>0)return j}return i}
-function next(){if(!S.cur)return draw();if(Date.now()<lock)return;mark();S.used.push(S.cur);S.cur=null;S.turn=after(S.turn);render()}
+function next(){if(!S.cur||Date.now()<lock)return;lock=Date.now()+400;mark();S.used.push(S.cur);S.cur=null;S.turn=after(S.turn);render()}
 function lose(i,d){const p=S.players[i],v=p.left+d;if(v<0||v>4)return;mark();p.left=v;
  if(S.players.every(q=>!q.left)){S.phase='win';S.winner=-1;$('dfall').close()}
  else if(!S.cur&&!S.players[S.turn].left)S.turn=after(S.turn);
@@ -159,21 +177,22 @@ function face(k){const c=COL[S.players[S.turn].col];
  return `<svg viewBox="0 0 250 350" preserveAspectRatio="xMidYMid slice"><path fill="${bk?'#ffc2b0':'#a6dcf4'}" d="M0 0h250v350H0z"/><path d="M0 285Q110 215 250 175V350H0Z" fill="#74c04c"/>${pts.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y+5}" rx="${r}" ry="${r*.45}" fill="#4d8f30"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.45}" fill="${i?'#fff4d6':'#b9dca0'}"/>`).join('')}${pts.slice(1).map(([x,y],i)=>{const [a,b]=pts[i];return `<path d="M${a} ${b-12}Q${(a+x)/2} ${Math.min(b,y)-(n>3?48:bk?50:62)} ${x} ${y-10}" fill="none" stroke="#1d2f1a" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`}).join('')}${bk?`<svg x="${o[0]-26}" y="${o[1]-64}" width="52" height="65" color="${c}" opacity=".4"><use href="#bun"/></svg>`:''}<svg x="${e[0]-32}" y="${e[1]-78}" width="64" height="80" color="${c}"><use href="#bun"/></svg><text x="22" y="112" font-family="Jua,sans-serif" font-size="120" fill="#1d2f1a">${n}</text><text x="96" y="110" font-family="Jua,sans-serif" font-size="38" fill="#1d2f1a">${bk?'칸 뒤로':'칸'}</text></svg>`}
 
 function rows(){const n=S.players.length;$('pls').innerHTML=S.players.map((p,i)=>`<div class="pl"><button class="sw" data-c="${i}" aria-label="${i+1}번 토끼 색 바꾸기">${bun(COL[p.col])}</button><input id="n${i}" data-n="${i}" maxlength="8" autocomplete="off" aria-label="${i+1}번 이름" placeholder="${i+1}번 토끼" value="${esc(p.name)}"><button data-d="${i}" aria-label="${i+1}번 빼기" ${n<3?'disabled':''}>×</button></div>`).join('')+(n<4?`<button class="soft${n%2?'':' wide'}" id="add" data-add>+ 사람 추가</button>`:'');
- $('cts').innerHTML=kinds().map(k=>{const t=NAME[k];return `<div class="cc"><p><span>${k==='c'?'당근':t.replace('토끼 ','')}</span><b class="num">${cnt()[k]}</b></p><div><button data-k="${k}" data-v="-1" aria-label="${t} 줄이기">−</button><button data-k="${k}" data-v="1" aria-label="${t} 늘리기">+</button></div></div>`}).join('');
+ $('cts').innerHTML=kinds().map(k=>{const t=NAME[k];return `<div class="cc"><p><span class="${k==='c'?'kc':back(k)?'kb':'kf'}">${k==='c'?'당근':back(k)?'뒤로 '+num(k):num(k)+'칸'}</span><b class="num">${cnt()[k]}</b></p><div><button data-k="${k}" data-v="-1" aria-label="${t} 줄이기">−</button><button data-k="${k}" data-v="1" aria-label="${t} 늘리기">+</button></div></div>`}).join('');
  const t=total();$('tot').textContent=t+'장';$('start').disabled=t<8||!kinds().some(k=>k!=='c'&&!back(k)&&cnt()[k]);
  for(const m in MODE)$('m'+m).setAttribute('aria-pressed',m===S.mode);
  $('mdesc').textContent=MODE[S.mode].d;
- $('cnote').textContent=S.mode==='basic'?'장수는 추정값이에요. 실제 카드를 세어 맞추세요.':'장수는 마음대로 바꿔도 돼요.'}
+ $('cnote').textContent=S.mode==='basic'?'기본 비율은 1칸 18 · 2칸 12 · 3칸 6 · 당근 12장이에요.':'장수는 마음대로 바꿔도 돼요.'}
 
 function render(){for(const p of ['setup','play','win'])$(p).hidden=S.phase!==p;
  if(S.phase==='setup')rows();
  if(S.phase==='play'){const p=S.players[S.turn];$('who').style.background=COL[p.col];$('whon').textContent=nm(S.turn)+' 차례';
   $('strip').innerHTML=S.players.map((q,i)=>`<span style="${i===S.turn?'border-color:'+COL[q.col]:''}"><i>${esc(nm(i))}</i>${[0,1,2,3].map(k=>`<svg viewBox="0 0 80 100" class="${k<q.left?'':'off'}" style="color:${k<q.left?COL[q.col]:'#888'}"><use href="#bun"/></svg>`).join('')}</span>`).join('');
   if(S.cur)$('front').innerHTML=face(S.cur);
-  $('card').classList.toggle('open',!!S.cur);$('card').setAttribute('aria-label',S.cur?'열린 카드':'카드 열기');
+  $('card').classList.toggle('open',!!S.cur);$('card').setAttribute('aria-label',S.cur?'다음 차례로 넘기기':'카드 열기');
   $('left').textContent=MODE[S.mode].t+' · '+(S.deck.length?`남은 카드 ${S.deck.length}장`:'다음 카드부터 새로 섞어요');
-  $('say').innerHTML=!S.cur?'<b class="j">카드를 열어 보세요</b>':S.cur==='c'?'<b class="j">당근을 ‘딸깍’ 할 때까지 돌려요</b><p>구멍에 빠지면 탈락, 두더지에 밀리면 출발점으로!</p>':back(S.cur)?`<b class="j">토끼 하나를 ${num(S.cur)}칸 뒤로</b><p>뒤로 가서도 잡을 수 있어요. 언덕에 내 토끼가 없으면 넘어가요.</p>`:`<b class="j">토끼 하나를 ${S.cur}칸 앞으로</b><p>${S.mode==='cop'?'멈춘 칸의 상대 토끼를 잡아 출발점으로 보내요!':'토끼가 있는 칸은 세지 않고, 구멍은 한 칸으로 세요.'}</p>`;
-  $('next').textContent=S.cur?`다음은 ${nm(after(S.turn))}`:'카드 열기';$('undo').disabled=!H.length}
+  $('say').innerHTML=!S.cur?'<b class="j">카드를 눌러 열어 보세요</b>':S.cur==='c'?'<b class="j">당근을 ‘딸깍’ 할 때까지 돌려요</b><p>구멍에 빠지면 탈락, 두더지에 밀리면 출발점으로!</p>':back(S.cur)?`<b class="j">토끼 하나를 ${num(S.cur)}칸 뒤로</b><p>뒤로 가서도 잡을 수 있어요. 언덕에 내 토끼가 없으면 넘어가요.</p>`:`<b class="j">토끼 하나를 ${S.cur}칸 앞으로</b><p>${S.mode==='cop'?'멈춘 칸의 상대 토끼를 잡아 출발점으로 보내요!':'토끼가 있는 칸은 세지 않고, 구멍은 한 칸으로 세요.'}</p>`;
+  if(S.cur)$('say').insertAdjacentHTML('beforeend',`<p class="hint">카드를 한 번 더 누르면 ${esc(nm(after(S.turn)))} 차례</p>`);
+  $('undo').disabled=!H.length}
  if(S.phase==='win'){const w=S.winner;document.querySelector('#win .big').style.color=w<0?'#fff':COL[S.players[w].col];$('winn').textContent=w<0?'모두 구멍에 쏙!':nm(w)+' 승리!';$('wins').textContent=w<0?'이번 판은 이긴 토끼가 없어요.':'가장 먼저 당근에 도착했어요.'}
  $('flist').innerHTML=S.players.map((p,i)=>`<div class="ct"><span>${esc(nm(i))}</span><button data-f="${i}" data-v="-1" aria-label="${esc(nm(i))} 토끼 빼기" ${p.left?'':'disabled'}>−</button><span class="num">${p.left}</span><button data-f="${i}" data-v="1" aria-label="${esc(nm(i))} 토끼 되살리기" ${p.left<4?'':'disabled'}>+</button></div>`).join('');
  $('glist').innerHTML=S.players.map((p,i)=>p.left?`<button class="pick" data-g="${i}" style="background:${COL[p.col]}">${esc(nm(i))}</button>`:'').join('');
@@ -185,18 +204,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if('add' in d){S.players.push({name:'',left:4,col:COL.findIndex((_,i)=>!S.players.some(p=>p.col===i))});rows();save()}
  else if(d.c!==undefined){const p=S.players[d.c];do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
  else if(d.d!==undefined){S.players.splice(d.d,1);rows();save()}
+ else if('reset' in d){S.sets[S.mode]=SETS()[S.mode];rows();save()}
  else if(d.m){S.mode=d.m;rows();save()}
  else if(d.k){cnt()[d.k]=Math.max(0,Math.min(40,cnt()[d.k]+ +d.v));rows();save()}
  else if(d.f!==undefined)lose(+d.f,+d.v);
  else if(d.g!==undefined)win(+d.g)});
 const on=(i,f)=>$(i).addEventListener('click',f);
-on('start',begin);on('again',begin);on('card',draw);on('next',next);on('undo',undo);on('wundo',undo);
+on('start',begin);on('again',begin);on('card',()=>S.cur?next():draw());on('undo',undo);on('wundo',undo);
 const home=()=>{S.phase='setup';H=[];$('dmenu').close();render();scrollTo(0,0)};on('home',home);on('stop',home);
 on('fall',()=>$('dfall').showModal());on('strip',()=>$('dfall').showModal());on('goal',()=>$('dgoal').showModal());on('menu',()=>$('dmenu').showModal());
 on('rule1',()=>$('drule').showModal());on('rule2',()=>{$('dmenu').close();$('drule').showModal()});
 on('snd',()=>{S.sound=!S.sound;render()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.phase==='play')wake()});
-function fit(s){if(!s.sets){s.sets=SETS();if(s.counts)s.sets.basic=s.counts;delete s.counts;s.mode='basic'}return s}
+function fit(s){if(!s.sets){s.sets=SETS();if(s.counts)s.sets.basic=s.counts;delete s.counts;s.mode='basic'}const b=s.sets.basic;if(b[1]===16&&b[2]===12&&b[3]===8&&b.c===12)s.sets.basic=SETS().basic;return s}
 function load(v){if(v&&v.S&&v.S.players){S=fit(v.S);H=(v.H||[]).map(fit)}}
 function start(d){load(d);render()}
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
