@@ -247,7 +247,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.vp!==undefined)playVoice(V[d.vp]);
  else if(d.vd!==undefined)dropVoice(+d.vd);
  else if('add' in d){S.players.push({name:'',left:4,col:COL.findIndex((_,i)=>!S.players.some(p=>p.col===i))});rows();save()}
- else if(d.c!==undefined){if(Date.now()<noTap)return;const p=S.players[d.c];do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
+ else if(d.c!==undefined){if(Date.now()>noTap)recolor(+d.c)}
  else if(d.d!==undefined){S.players.splice(d.d,1);rows();save()}
  else if('reset' in d){S.sets[S.mode]=SETS()[S.mode];rows();save()}
  else if(d.m){S.mode=d.m;rows();save()}
@@ -255,11 +255,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.f!==undefined)lose(+d.f,+d.v);
  else if(d.g!==undefined)win(+d.g)});
 let drag=null,noTap=0;
+function recolor(i){const p=S.players[i];if(!p)return;do p.col=(p.col+1)%COL.length;while(S.players.some(q=>q!==p&&q.col===p.col));rows();save()}
 function swap(a,b){const P=S.players;if(a===b||!P[a]||!P[b])return;[P[a],P[b]]=[P[b],P[a]];rows();save()}
 const slot=e=>{const el=[...document.querySelectorAll('#pls .pl')].findIndex((x,i)=>{if(i===drag.i)return false;const q=x.getBoundingClientRect();return e.clientX>q.left&&e.clientX<q.right&&e.clientY>q.top&&e.clientY<q.bottom});return el};
 $('pls').addEventListener('pointerdown',e=>{const b=e.target.closest('.sw');if(!b||drag||e.button)return;drag={i:+b.dataset.c,id:e.pointerId,x:e.clientX,y:e.clientY,el:b.closest('.pl'),on:false,to:-1};b.setPointerCapture(e.pointerId)});
 $('pls').addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(!drag.on&&Math.hypot(x,y)<8)return;drag.on=true;drag.el.classList.add('drag');drag.el.style.transform=`translate(${x}px,${y}px)`;drag.to=slot(e);document.querySelectorAll('#pls .pl').forEach((q,i)=>q.classList.toggle('over',i===drag.to))});
-function drop(e){if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;if(!g.on)return;noTap=Date.now()+300;const ok=e.type==='pointerup'&&g.to>=0;setTimeout(()=>{if(S.phase!=='setup')return;if(ok)swap(g.i,g.to);else rows()},40)}
+function drop(e){if(!drag||e.pointerId!==drag.id)return;const g=drag;drag=null;if(e.type==='pointerup')noTap=Date.now()+400;if(!g.on){if(e.type==='pointerup')setTimeout(()=>S.phase==='setup'&&recolor(g.i),0);return}const ok=e.type==='pointerup'&&g.to>=0;setTimeout(()=>{if(S.phase!=='setup')return;if(ok)swap(g.i,g.to);else rows()},40)}
 $('pls').addEventListener('pointerup',drop);$('pls').addEventListener('pointercancel',drop);
 $('pls').addEventListener('keydown',e=>{const b=e.target.closest('.sw'),t={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!b||!t)return;e.preventDefault();const i=+b.dataset.c,j=i+t;if(!S.players[j])return;swap(i,j);document.querySelector(`.sw[data-c="${j}"]`).focus()});
 const on=(i,f)=>$(i).addEventListener('click',f);
